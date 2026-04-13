@@ -1,0 +1,38 @@
+﻿-- CASO 1
+SELECT vj.nombre_videojuego AS "Videojuego",
+e.id_equipo AS "ID Equipo",
+e.nombre_equipo AS "Nombre Equipo",
+TO_CHAR(E.valor_inscripcion,'$999G999') AS VALOR_DÍA,
+p.nombre_plataforma AS "Plataforma"
+FROM EQUIPO E
+INNER JOIN VIDEOJUEGO VJ ON E.ID_VIDEOJUEGO=VJ.ID_VIDEOJUEGO
+INNER JOIN PLATAFORMA P ON e.id_plataforma=P.id_plataforma
+WHERE E.valor_inscripcion>(
+SELECT AVG(valor_inscripcion)FROM EQUIPO);
+
+-- CASO 2
+SELECT E.numrun_emp||'-'||E.dvrun_emp AS RUN,
+E.pnombre_emp||' '||E.snombre_emp||' '||E.appaterno_emp
+||' '||E.apmaterno_emp AS NOMBRE_COMPLETO,
+e.fecha_contrato, EC.NOMBRE_ESTADO_CIVIL,
+TO_CHAR(e.sueldo_base,'$999G999G999')AS "SUELDO BASE",
+TO_CHAR(e.sueldo_base*p.porcentaje/100,'$999G999') as "Monto Bono 30 años",
+P.PORCENTAJE ||'%' AS "% Aplicado"
+FROM EMPLEADO E
+INNER JOIN ESTADO_CIVIL EC ON E.ID_ESTADO_CIVIL=EC.ID_ESTADO_CIVIL
+INNER JOIN PORC_BONIF_30_ANNOS P ON e.sueldo_base BETWEEN P.SUELDO_DESDE AND P.SUELDO_HASTA
+WHERE TRUNC(MONTHS_BETWEEN(LAST_DAY(SYSDATE),e.fecha_contrato)/12)=30
+ORDER BY e.fecha_contrato,E.appaterno_emp
+;
+-- CASO 3
+CREATE TABLE HIST_INSCRIPCION_ANUAL_EQUIPO AS
+SELECT ID_EQUIPO,
+TO_CHAR(SYSDATE,'YYYY') AS ANNO_POROCESO,
+COUNT(*) AS CANT_INSCRIPCIONES,
+SUM(DIAS_TORNEO) AS TOTAL_DIAS
+FROM INSCRIPCION_TORNEO
+WHERE EXTRACT (YEAR FROM FECHA_INI_TORNEO)=EXTRACT (YEAR FROM SYSDATE)-1
+GROUP BY ID_EQUIPO
+ORDER BY ID_EQUIPO;
+
+SELECT * FROM HIST_INSCRIPCION_ANUAL_EQUIPO;
